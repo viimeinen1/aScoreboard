@@ -158,7 +158,7 @@ public class ScoreboardManager extends PlaceholderConsumer {
     private static class NamePlaceholder implements Placeholder {
         @Override
         public String apply(Player player, String line) {
-            return line.replace("%player%", player.getName());
+            return line.replace("%player%", player.getName()).replace("%name%", player.getName());
         }
     }
 
