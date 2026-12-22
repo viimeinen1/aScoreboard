@@ -105,7 +105,7 @@ public class ScoreboardManager extends PlaceholderConsumer {
     public void disableScoreboard(@NotNull Scoreboard scoreboard, @Nullable Scoreboard replacement) {
         Bukkit.getOnlinePlayers().stream()
             .map(this::getPlayer)
-            .filter(pl -> scoreboard.equals(pl.getScoreboard()))
+            .filter(pl -> pl != null && scoreboard.equals(pl.getScoreboard()))
             .forEach(pl -> {
                 pl.setScoreboard(replacement);
                 pl.updateBoard(true);
