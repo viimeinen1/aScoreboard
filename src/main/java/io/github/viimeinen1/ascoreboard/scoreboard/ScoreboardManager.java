@@ -105,7 +105,7 @@ public class ScoreboardManager extends PlaceholderConsumer {
     public void disableScoreboard(@NotNull Scoreboard scoreboard, @Nullable Scoreboard replacement) {
         Bukkit.getOnlinePlayers().stream()
             .map(this::getPlayer)
-            .filter(pl -> scoreboard.equals(pl.getScoreboard()))
+            .filter(pl -> pl != null && scoreboard.equals(pl.getScoreboard()))
             .forEach(pl -> {
                 pl.setScoreboard(replacement);
                 pl.updateBoard(true);
@@ -158,7 +158,7 @@ public class ScoreboardManager extends PlaceholderConsumer {
     private static class NamePlaceholder implements Placeholder {
         @Override
         public String apply(Player player, String line) {
-            return line.replace("%player%", player.getName());
+            return line.replace("%player%", player.getName()).replace("%name%", player.getName());
         }
     }
 

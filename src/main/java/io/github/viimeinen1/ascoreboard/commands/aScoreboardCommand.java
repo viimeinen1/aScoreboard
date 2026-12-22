@@ -22,11 +22,11 @@ public class aScoreboardCommand {
 
     public static LiteralCommandNode<CommandSourceStack> createCommand() {
         return Commands.literal("ascoreboard")
+            .requires(c -> c.getSender().isOp() || c.getSender().hasPermission("ascoreboard.manage"))
             .then(Commands.literal("reload")
                 .executes(aScoreboardCommand::reload)
             )
             .then(Commands.literal("set")
-                .requires(c -> c.getSender().isOp() || c.getSender().hasPermission("ascoreboard.manage"))
                 .then(Commands.argument("scoreboard", StringArgumentType.word())
                     .suggests((_, builder) -> CompletableFuture.supplyAsync(() -> {
                         aScoreboard.getManager().scoreboards.keySet().forEach(builder::suggest);
@@ -38,7 +38,6 @@ public class aScoreboardCommand {
                 )
             )
             .then(Commands.literal("setdefault")
-                .requires(c -> c.getSender().isOp() || c.getSender().hasPermission("ascoreboard.manage"))
                 .then(Commands.argument("scoreboard", StringArgumentType.word())
                     .suggests((_, builder) -> CompletableFuture.supplyAsync(() -> {
                         aScoreboard.getManager().scoreboards.keySet().forEach(builder::suggest);
