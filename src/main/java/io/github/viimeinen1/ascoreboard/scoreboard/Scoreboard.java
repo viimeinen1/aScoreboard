@@ -69,6 +69,11 @@ public class Scoreboard extends PlaceholderConsumer {
             if (!player.board.getTitle().equals(finalTitle)) player.board.updateTitle(finalTitle);
 
             var finalLines = getPlaceholders(player.player, lines);
+            if (player.board.size() != finalLines.size()) {
+                player.board.updateLines(finalLines);
+                return;
+            }
+
             for (int i = 0; i < finalLines.size(); i++) {
                 try {
                     var line = finalLines.get(i);
