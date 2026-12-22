@@ -22,6 +22,7 @@ public class aScoreboard extends JavaPlugin {
     public static boolean placeholderAPIDetected = false;
 
     private static JavaPlugin plugin;
+    private static boolean started = false;
     private static final ScoreboardManager scoreboardManager = new ScoreboardManager();
 
     /**
@@ -41,13 +42,30 @@ public class aScoreboard extends JavaPlugin {
     @Override
     public void onEnable() {
         super.onEnable();
+        start();
+    }
 
-        plugin = this;
+    @Override
+    public void onDisable() {
+        super.onDisable();
+        stop();
+    }
+
+    /**
+     * Start aScoreboard.<br>
+     * The plugin does this itself. When aScoreboard is shaded into another plugin, call this in its onEnable.
+     * Config is then read from the config.yml of that plugin.
+     * <br><br>
+     * Will fail silently if aScoreboard was already started.
+     */
+    public static void start() {
+        if (started) return;
+        plugin = JavaPlugin.getProvidingPlugin(aScoreboard.class);
         aMsg.plugin(plugin);
 
         aMsg.log(aMsg.LOG_COLOR.GREEN, "loading plugin...");
 
-        saveDefaultConfig();
+        plugin.saveDefaultConfig();
         ConfigData.loadConfig();
 
         aMsg.prefix(MiniMessage.miniMessage().deserialize(ConfigData.pluginPrefix));
@@ -61,7 +79,7 @@ public class aScoreboard extends JavaPlugin {
         }
 
         if (ConfigData.commandEnabled) {
-            getLifecycleManager().registerEventHandler(
+            plugin.getLifecycleManager().registerEventHandler(
                 LifecycleEvents.COMMANDS,
                 c -> c.registrar().register(aScoreboardCommand.createCommand(), List.of("scoreboard"))
             );
@@ -69,20 +87,25 @@ public class aScoreboard extends JavaPlugin {
             aMsg.log(aMsg.LOG_COLOR.YELLOW, "Plugin command is disabled.", "Only api access allowed.");
         }
 
-        getServer().getPluginManager().registerEvents(new ScoreboardListener(), plugin);
+        plugin.getServer().getPluginManager().registerEvents(new ScoreboardListener(), plugin);
 
         scoreboardManager.reloadPlayerlist();
         scoreboardManager.startScoreboardTask();
+        started = true;
 
         aMsg.log(aMsg.LOG_COLOR.GREEN, "aScoreboard successfully loaded!");
     }
 
-    @Override
-    public void onDisable() {
-        super.onDisable();
+    /**
+     * Stop aScoreboard.<br>
+     * When aScoreboard is shaded into another plugin, call this in its onDisable.
+     */
+    public static void stop() {
+        if (!started) return;
         aMsg.log(aMsg.LOG_COLOR.GREEN, "disabling plugin...");
 
         scoreboardManager.stopScoreboardTask();
+        started = false;
 
         aMsg.log(aMsg.LOG_COLOR.GREEN, "aScoreboard successfully disabled!");
     }

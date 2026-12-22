@@ -1,5 +1,5 @@
 group = "io.github.viimeinen1.ascoreboard"
-version = "1.1.3"
+version = "1.2.0-pre1"
 description = "a Scoreboard plugin and library"
 
 plugins {
